@@ -1,0 +1,75 @@
+{% extends 'expenses/base.html' %}
+
+{% block content %}
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-title">Daily Total</div>
+        <div class="stat-value">${{ daily_total|floatformat:2 }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-title">Weekly Total</div>
+        <div class="stat-value">${{ weekly_total|floatformat:2 }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-title">Period Total</div>
+        <div class="stat-value" style="color: var(--primary);">${{ total|floatformat:2 }}</div>
+    </div>
+</div>
+
+<div class="glass-card">
+    <div
+        style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+        <h2 style="font-weight: 600;">Recent Expenses</h2>
+
+        <form method="get" style="display: flex; gap: 1rem; align-items: flex-end;">
+            <div>
+                <label style="font-size: 0.8rem; color: var(--text-muted); display: block; margin-bottom: 0.2rem;">Start
+                    Date</label>
+                <input type="date" name="start_date" value="{{ start_date|default_if_none:'' }}" class="form-control"
+                    style="padding: 0.5rem; font-size: 0.9rem;">
+            </div>
+            <div>
+                <label style="font-size: 0.8rem; color: var(--text-muted); display: block; margin-bottom: 0.2rem;">End
+                    Date</label>
+                <input type="date" name="end_date" value="{{ end_date|default_if_none:'' }}" class="form-control"
+                    style="padding: 0.5rem; font-size: 0.9rem;">
+            </div>
+            <button type="submit" class="btn btn-outline" style="padding: 0.5rem 1rem;">Filter</button>
+            <a href="{% url 'export_expenses' %}?start_date={{ start_date|default_if_none:'' }}&end_date={{ end_date|default_if_none:'' }}"
+                class="btn">Export CSV</a>
+        </form>
+    </div>
+
+    {% if expenses %}
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Description</th>
+                    <th style="text-align: right;">Amount</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for expense in expenses %}
+                <tr>
+                    <td style="color: var(--text-muted); font-size: 0.95rem;">{{ expense.date|date:"M d, Y" }}</td>
+                    <td style="font-weight: 500;">{{ expense.title }}</td>
+                    <td style="text-align: right; font-weight: 600;">${{ expense.amount }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div style="text-align: center; padding: 3rem 1rem; color: var(--text-muted);">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+            style="margin-bottom: 1rem; opacity: 0.5;">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+        </svg>
+        <p>No expenses found for this period.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

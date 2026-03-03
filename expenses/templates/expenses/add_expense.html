@@ -1,0 +1,29 @@
+{% extends 'expenses/base.html' %}
+
+{% block content %}
+<div class="glass-card" style="max-width: 600px; margin: 0 auto;">
+    <h2 style="margin-bottom: 1.5rem; text-align: center;">Add New Expense</h2>
+
+    <form method="post">
+        {% csrf_token %}
+
+        {% for field in form %}
+        <div class="form-group">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}
+            <div style="color: #ef4444; font-size: 0.85rem; margin-top: 0.3rem;">
+                {{ field.errors.0 }}
+            </div>
+            {% endif %}
+        </div>
+        {% endfor %}
+
+        <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+            <a href="{% url 'expense_list' %}" class="btn btn-outline"
+                style="flex: 1; justify-content: center;">Cancel</a>
+            <button type="submit" class="btn" style="flex: 1; justify-content: center;">Save Expense</button>
+        </div>
+    </form>
+</div>
+{% endblock %}
