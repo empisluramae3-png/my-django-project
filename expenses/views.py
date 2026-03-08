@@ -49,6 +49,12 @@ def add_expense(request):
     
     return render(request, 'expenses/add_expense.html', {'form': form})
 
+def delete_expense(request, pk):
+    if request.method == 'POST':
+        expense = Expense.objects.get(pk=pk)
+        expense.delete()
+    return redirect('expense_list')
+
 def export_expenses(request):
     expenses = Expense.objects.all().order_by('-date')
     
@@ -64,9 +70,9 @@ def export_expenses(request):
     response['Content-Disposition'] = 'attachment; filename="expenses.csv"'
     
     writer = csv.writer(response)
-    writer.writerow(['Title', 'Amount', 'Date'])
+    writer.writerow(['Title', 'Person Name', 'Amount', 'Date'])
     
     for expense in expenses:
-        writer.writerow([expense.title, expense.amount, expense.date])
+        writer.writerow([expense.title, expense.person_name, expense.amount, expense.date])
         
     return response
